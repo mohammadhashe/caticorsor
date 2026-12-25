@@ -1,0 +1,83 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>Cat Cursor</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>
+:root{color-scheme:dark;--a:#a78bfa;--b:#5eead4}
+body{margin:0;padding:18px;font:14px/1.6 "Segoe UI",Tahoma,sans-serif;color:#eceaff;background:#0b0a24;min-height:100vh}
+body::before,body::after{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none}
+body::before{background:radial-gradient(circle at 30% 30%,#6d28d966,transparent 35%),radial-gradient(circle at 70% 65%,#0e749055,transparent 35%),radial-gradient(circle at 65% 20%,#be185d44,transparent 25%);animation:drift 18s ease-in-out infinite alternate}
+body::after{background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 110px,#cfe,transparent),radial-gradient(1px 1px at 150px 60px,#fff,transparent);background-size:180px 160px;animation:tw 4s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(7%,5%) rotate(12deg)}}@keyframes tw{from{opacity:.25}to{opacity:.8}}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+header{text-align:center}h1{margin:0;font-size:24px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent}
+canvas{display:block;margin:auto}
+section{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:18px;padding:6px 16px;margin:12px 0;animation:in .5s ease backwards}
+section:nth-of-type(2){animation-delay:.08s}section:nth-of-type(3){animation-delay:.16s}
+h2{font-size:15px;color:var(--b);margin:8px 0}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0}
+select,input[type=text],input[type=number],button{font:inherit;color:inherit;background:#1b1842;border:1px solid #ffffff2e;border-radius:10px;padding:4px 10px}
+button{cursor:pointer;margin-inline-end:8px;transition:.2s}button:hover{border-color:var(--a);box-shadow:0 0 16px #a78bfa66}
+input[type=range]{width:180px;accent-color:var(--a)}
+input[type=checkbox]{appearance:none;width:40px;height:22px;border-radius:20px;background:#ffffff26;position:relative;cursor:pointer;transition:.25s;flex:none}
+input[type=checkbox]::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.25s}
+input:checked{background:linear-gradient(90deg,var(--a),var(--b))!important}input[type=checkbox]:checked::after{right:21px}
+:focus-visible{outline:2px solid var(--b)}
+@media (prefers-reduced-motion:reduce){*,body::before,body::after{animation:none!important;transition:none!important}}
+</style>
+<header><h1>گربهٔ کهکشانی تو</h1><canvas id="pv" width="260" height="184"></canvas></header>
+<section><h2>ظاهر</h2>
+<label>زبان <select id="lang"><option value="fa">فارسی</option><option value="en">English</option></select></label>
+<button data-c="#050505">مشکی</button><button data-c="#e8892b" data-s="stripes">نارنجی راه‌راه</button>
+<label>رنگ دلخواه <input type="color" id="color"></label>
+<label>طرح <select id="pattern"><option value="solid">ساده</option><option value="stripes">راه‌راه</option><option value="calico">سه‌رنگ</option><option value="siamese">سیامی</option></select></label>
+<label>کلاه <select id="hat"><option value="none">بدون کلاه</option><option value="party">تولد</option><option value="beanie">بافتنی</option></select></label>
+<label>پاپیون <input type="checkbox" id="bowtie"></label>
+<label>اسم <input type="text" id="name" maxlength="16"></label>
+<label>اندازه <input type="range" id="size" min="0.5" max="2" step="0.1"></label>
+</section>
+<section><h2>رفتار</h2>
+<label>شخصیت <select id="mood"><option value="curious">کنجکاو</option><option value="lazy">تنبل</option><option value="playful">بازیگوش</option></select></label>
+<label>سرعت دنبال‌کردن <input type="range" id="follow" min="0.4" max="2.5" step="0.1"></label>
+<label>نشستن روی پنجره‌ها <input type="checkbox" id="climb"></label>
+<label>واکنش به تایپ <input type="checkbox" id="typing"></label>
+<label>یادآور استراحت (دقیقه، ۰ خاموش) <input type="number" id="remind" min="0" max="180" style="width:60px"></label>
+</section>
+<section><h2>برنامه</h2>
+<label>صدا <input type="checkbox" id="sound"></label>
+<label>بلندی صدا <input type="range" id="volume" min="0" max="1" step="0.05"></label>
+<label>حالت تمرکز <input type="checkbox" id="focus"></label>
+<label>پنهان‌شدن در تمام‌صفحه <input type="checkbox" id="hideFull"></label>
+<label>اجرا همراه ویندوز <input type="checkbox" id="startup"></label>
+<label>توقف موقت <input type="checkbox" id="paused"></label>
+<button data-do="welcome">راهنما</button><button data-do="report">گزارش مشکل</button>
+</section>
+<script src="cat.js"></script>
+<script>
+const $ = id => document.getElementById(id), cat = new Cat(), g = $('pv').getContext('2d');
+let cfg, prev = 0;
+api.onConfig(c => {
+  cfg = c; translate(c.lang);
+  for (const k of ['color', 'size', 'follow', 'pattern', 'hat', 'name', 'mood', 'remind', 'lang', 'volume']) $(k).value = c[k];
+  for (const k of ['sound', 'startup', 'paused', 'bowtie', 'climb', 'typing', 'focus', 'hideFull']) $(k).checked = c[k];
+});
+for (const el of document.querySelectorAll('input,select'))
+  el.onchange = () => api.set({ [el.id]: el.type === 'checkbox' ? el.checked : el.type === 'range' || el.type === 'number' ? +el.value : el.value });
+for (const b of document.querySelectorAll('button[data-c]'))
+  b.onclick = () => api.set({ color: b.dataset.c, pattern: b.dataset.s || 'solid' });
+for (const b of document.querySelectorAll('[data-do]')) b.onclick = () => api.action(b.dataset.do);
+const EN = Object.fromEntries(`گربهٔ کهکشانی تو=Your galaxy cat|ظاهر=Look|زبان=Language|مشکی=Black|نارنجی راه‌راه=Orange striped|رنگ دلخواه=Custom color|طرح=Pattern|ساده=Solid|راه‌راه=Stripes|سه‌رنگ=Calico|سیامی=Siamese|کلاه=Hat|بدون کلاه=None|تولد=Party|بافتنی=Beanie|پاپیون=Bow tie|اسم=Name|اندازه=Size|رفتار=Behavior|شخصیت=Personality|کنجکاو=Curious|تنبل=Lazy|بازیگوش=Playful|سرعت دنبال‌کردن=Follow speed|نشستن روی پنجره‌ها=Sit on windows|واکنش به تایپ=React to typing|یادآور استراحت (دقیقه، ۰ خاموش)=Break reminder (minutes, 0 = off)|برنامه=App|صدا=Sound|بلندی صدا=Volume|حالت تمرکز=Focus mode|پنهان‌شدن در تمام‌صفحه=Hide in fullscreen|اجرا همراه ویندوز=Start with Windows|توقف موقت=Pause|راهنما=Guide|گزارش مشکل=Report a problem`.split('|').map(x => x.split('=')));
+EN['یادآور استراحت (دقیقه، ۰ خاموش)'] = 'Break reminder (minutes, 0 = off)';
+const texts = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) { const n = walker.currentNode, k = n.textContent.trim(); if (EN[k]) texts.push([n, n.textContent, k]); }
+function translate(lang) {
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+  for (const [n, fa, k] of texts) n.textContent = lang === 'en' ? fa.replace(k, EN[k]) : fa;
+}
+// Live preview, 30 fps.
+(function frame(now = 0) {
+  requestAnimationFrame(frame);
+  if (!cfg || now - prev < 32) return;
+  cat.update(Math.min(0.1, (now - prev) / 1000), 'idle'); prev = now;
+  g.clearRect(0, 0, 260, 184); cat.draw(g, 130, 156, 1, 1, cfg);
+})();
+api.ready();
+</script>

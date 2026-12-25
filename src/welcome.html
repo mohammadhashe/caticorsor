@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Cat Cursor</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>body{font:15px/2 "Segoe UI",Tahoma,sans-serif;margin:24px;color:#eceaff;background:radial-gradient(circle at 20% 10%,#3b1d72,#0b0a24 60%)}h1{color:#5eead4}button{font:inherit;padding:6px 22px;border:0;border-radius:12px;background:#a78bfa;cursor:pointer}</style>
+<h1 id="h"></h1><ul id="l"></ul><button id="b" onclick="close()"></button>
+<script>
+const en = new URLSearchParams(location.search).get('lang') === 'en';
+document.body.dir = en ? 'ltr' : 'rtl';
+h.textContent = en ? 'Meet your cat' : 'با گربه‌ات آشنا شو';
+b.textContent = en ? 'Start' : 'بزن بریم';
+for (const x of (en ? ['Click the cat to pet it', 'Click elsewhere and it taps that spot', 'Hold Ctrl and drag to carry it', 'Move the mouse fast and it hunts', 'Right-click the tray icon for toys and settings']
+  : ['روی گربه کلیک کن تا نوازشش کنی', 'جای دیگر کلیک کن تا همان‌جا پنجه بزند', 'Ctrl را نگه دار و بکشش تا بغلش کنی', 'موس را تند تکان بده تا شکارش کند', 'برای اسباب‌بازی و تنظیمات روی آیکون کنار ساعت راست‌کلیک کن']))
+  l.appendChild(document.createElement('li')).textContent = x;
+</script>
